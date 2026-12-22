@@ -1,47 +1,47 @@
-# Real-Time Fraud Detection Pipeline
+# Pipeline de detecção de fraude em tempo real
 
-Streaming pipeline that simulates financial transactions and detects fraud patterns in real time using Kafka and Spark Structured Streaming.
+Pipeline de streaming que simula transações financeiras e detecta padrões de fraude em tempo real com Kafka e Spark Structured Streaming.
 
-## Architecture
+## Arquitetura
 
 ```
 ┌──────────────┐     ┌───────────────┐     ┌─────────────────────┐     ┌────────────┐
 │   Producer   │────▶│     Kafka     │────▶│  Spark Structured   │────▶│ PostgreSQL │
-│  (Python +   │     │  (topic:      │     │     Streaming       │     │            │
-│   Faker)     │     │ transactions) │     │  + Fraud Rules      │     │ transactions│
+│  (Python +   │     │  (tópico:     │     │     Streaming       │     │            │
+│   Faker)     │     │ transactions) │     │  + Regras fraude    │     │ transactions│
 └──────────────┘     └───────────────┘     └─────────────────────┘     │ fraud_alerts│
                                                                          └────────────┘
 ```
 
-## Fraud Detection Rules
+## Regras de detecção de fraude
 
-| Rule | Description | Risk Score |
+| Regra | Descrição | Pontuação de risco |
 |------|-------------|-----------|
-| HIGH_AMOUNT | Transaction > $2,000 | +40 |
-| HIGH_RISK_COUNTRY | From NG, RU, CN, VE, KP, IR | +30 |
-| HIGH_VELOCITY | > 10 transactions in 1 minute | +25 |
-| LARGE_INTERNATIONAL | > $500 + international | +20 |
-| UNUSUAL_STREAMING | Streaming merchant > $100 | +10 |
+| HIGH_AMOUNT | Transação > US$ 2.000 | +40 |
+| HIGH_RISK_COUNTRY | De NG, RU, CN, VE, KP, IR | +30 |
+| HIGH_VELOCITY | > 10 transações em 1 minuto | +25 |
+| LARGE_INTERNATIONAL | > US$ 500 + internacional | +20 |
+| UNUSUAL_STREAMING | Estabelecimento de streaming > US$ 100 | +10 |
 
 ## Stack
 
-| Component | Technology |
+| Componente | Tecnologia |
 |-----------|-----------|
-| Event generation | Python + Faker |
+| Geração de eventos | Python + Faker |
 | Message broker | Apache Kafka 7.5 |
-| Stream processing | Spark Structured Streaming 3.5 |
-| Sink | PostgreSQL 15 |
-| Monitoring | Kafka UI |
+| Processamento de stream | Spark Structured Streaming 3.5 |
+| Destino | PostgreSQL 15 |
+| Monitoramento | Kafka UI |
 | Infra | Docker Compose |
 
-## Prerequisites
+## Pré-requisitos
 
-- Docker & Docker Compose
-- At least 4GB RAM available
+- Docker e Docker Compose
+- Pelo menos 4 GB de RAM disponíveis
 
-## Getting Started
+## Primeiros passos
 
-### 1. Clone
+### 1. Clonar
 
 ```bash
 git clone https://github.com/your-username/realtime-fraud-detection-pipeline
@@ -49,18 +49,18 @@ cd realtime-fraud-detection-pipeline
 cp .env.example .env
 ```
 
-### 2. Start the stack
+### 2. Subir a stack
 
 ```bash
 docker compose up -d
 ```
 
-Services:
+Serviços:
 - Kafka UI: http://localhost:8080
-- Spark Master UI: http://localhost:8081
+- Interface do Spark Master: http://localhost:8081
 - PostgreSQL: localhost:5432 (fraud/fraud123)
 
-### 3. Submit the Spark job
+### 3. Submeter o job Spark
 
 ```bash
 docker exec -it <spark-master-container> spark-submit \
@@ -68,29 +68,29 @@ docker exec -it <spark-master-container> spark-submit \
   /opt/bitnami/spark/streaming/fraud_detector.py
 ```
 
-### 4. Monitor
+### 4. Monitorar
 
 ```bash
-# Watch fraud alerts in real time
+# Acompanha os alertas de fraude em tempo real
 docker exec -it <postgres-container> psql -U fraud fraud_detection \
   -c "SELECT fraud_rule, count(*), avg(risk_score) FROM fraud_alerts GROUP BY fraud_rule;"
 ```
 
-## Project Structure
+## Estrutura do projeto
 
 ```
 ├── producer/
-│   ├── producer.py       # Transaction generator
-│   ├── schemas.py        # Pydantic models
+│   ├── producer.py       # Gerador de transações
+│   ├── schemas.py        # Modelos Pydantic
 │   └── Dockerfile
 ├── streaming/
-│   ├── fraud_detector.py # Spark Structured Streaming job
-│   └── rules.py          # Fraud detection rules (SQL expressions)
+│   ├── fraud_detector.py # Job Spark Structured Streaming
+│   └── rules.py          # Regras de detecção de fraude (expressões SQL)
 └── sink/
-    └── init.sql          # PostgreSQL schema + views
+    └── init.sql          # Schema + views do PostgreSQL
 ```
 
-## Database Views
+## Views do banco
 
-- `v_fraud_summary`: aggregated alerts by rule type
-- `v_high_risk_users`: users with 3+ fraud alerts
+- `v_fraud_summary`: alertas agregados por tipo de regra
+- `v_high_risk_users`: usuários com 3+ alertas de fraude
