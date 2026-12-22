@@ -44,7 +44,7 @@ Pipeline de streaming que simula transações financeiras e detecta padrões de 
 ### 1. Clonar
 
 ```bash
-git clone https://github.com/your-username/realtime-fraud-detection-pipeline
+git clone https://github.com/joaofiorentin1/realtime-fraud-detection-pipeline
 cd realtime-fraud-detection-pipeline
 cp .env.example .env
 ```
